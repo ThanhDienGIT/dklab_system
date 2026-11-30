@@ -165,7 +165,7 @@ export const api = createApi({
       invalidatesTags: ["Settings", "Me", "Invoice"],
     }),
     misaTest: b.mutation<{ ok: boolean; message?: string }, void>({ query: () => ({ url: "/v1/settings/misa-test", method: "POST" }) }),
-    domains: b.query<T.Domain[], void>({ query: () => "/v1/domains", providesTags: ["Domain"] }),
+    domains: b.query<{ items: T.Domain[]; dns: { type: "A" | "CNAME"; value: string } | null }, void>({ query: () => "/v1/domains", providesTags: ["Domain"] }),
     addDomain: b.mutation<T.Domain, { domain: string; isPrimary?: boolean }>({
       query: (body) => ({ url: "/v1/domains", method: "POST", body }),
       invalidatesTags: ["Domain"],

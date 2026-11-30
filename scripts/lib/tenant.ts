@@ -9,6 +9,7 @@ import * as schema from "../../src/lib/db/schema";
 import { INDUSTRY_PRESETS } from "../../src/modules/presets";
 import { PLANS } from "../../src/modules/plans";
 import { createTenant, SLUG_RE, type NewTenant } from "../../src/lib/services/provision-core";
+import { addSampleData } from "../../src/lib/services/sample-data";
 
 export type TenantOpts = {
   slug: string;
@@ -21,6 +22,8 @@ export type TenantOpts = {
   phone?: string;
   address?: string;
   domains?: string[];
+  /** Tạo kèm dữ liệu mẫu theo ngành */
+  sample?: boolean;
 };
 
 export function validateTenant(o: Partial<TenantOpts>): string[] {
@@ -53,7 +56,11 @@ export async function ensureTenant(db: PostgresJsDatabase<typeof schema>, o: Ten
     contact: { phone: o.phone, email: o.email, address: o.address },
     domains: o.domains,
   };
-  await createTenant(db, input, await hash(o.password, { memoryCost: 19456, timeCost: 2, parallelism: 1 }));
+  const { tenant } = await createTenant(db, input, await hash(o.password, { memoryCost: 19456, timeCost: 2, parallelism: 1 }));
+  if (o.sample) {
+    const r = await addSampleData(db, tenant.id);
+    console.log(`  + dữ liệu mẫu: ${r.bookings} đặt chỗ, ${r.invoices} hóa đơn, ${r.customers} khách`);
+  }
   console.log(`✓ Đã tạo doanh nghiệp "${o.slug}" (${o.industry}). Chủ đăng nhập: ${o.email.toLowerCase()} tại /login${o.domains?.length ? ` · domain: ${o.domains.join(", ")}` : ""}`);
   return true;
 }
@@ -71,6 +78,7 @@ export function tenantFromEnv(env = process.env): TenantOpts | null {
     password: env.OWNER_PASSWORD || "",
     phone: env.OWNER_PHONE,
     address: env.TENANT_ADDRESS,
+    sample: env.TENANT_SAMPLE === "1",
     domains: (env.TENANT_DOMAINS || "").split(",").map((s) => s.trim()).filter(Boolean),
   };
 }

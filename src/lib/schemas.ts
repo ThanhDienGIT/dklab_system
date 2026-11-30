@@ -27,6 +27,10 @@ export const EmployeeBody = z.object({
   status: z.enum(["working", "on_leave", "quit"]).default("working"),
   baseSalary: money.default(0),
   note: optionalText(2000),
+  // Module "Đội ngũ" — server bỏ qua các trường này nếu doanh nghiệp chưa có module
+  showOnWebsite: z.boolean().optional(),
+  photoUrl: httpsUrl.optional().nullable(),
+  bio: optionalText(300),
 });
 
 export const TourBody = z.object({

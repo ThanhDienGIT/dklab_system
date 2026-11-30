@@ -1,16 +1,18 @@
 "use client";
-import { Building2, CalendarCheck, Plus, Search, ShoppingBag, Users, Wallet } from "lucide-react";
+import { Building2, CalendarCheck, ExternalLink, Plus, Search, Settings2, ShoppingBag, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Badge, Button, Empty, Field, Modal, PageHeader, Skeleton, Stat, useToast } from "@/components/ui";
 import { dateVN, vnd } from "@/lib/format";
 import { INDUSTRY_PRESETS, getPreset } from "@/modules/presets";
 import { errorMessage } from "@/store/api";
-import { useCreateTenantMutation, useStatsQuery, useTenantsQuery } from "@/store/platform";
+import { tenantSiteUrl } from "@/lib/site-url";
+import { useCreateTenantMutation, usePMe, useStatsQuery, useTenantsQuery } from "@/store/platform";
 
 export default function PlatformHome() {
   const { data: stats } = useStatsQuery();
   const { data: tenants, isLoading } = useTenantsQuery();
+  const site = usePMe().data?.site;
   const [q, setQ] = useState("");
   const [industry, setIndustry] = useState("all");
   const [creating, setCreating] = useState(false);
@@ -50,14 +52,26 @@ export default function PlatformHome() {
       </div>
       {isLoading ? <Skeleton /> : !list.length ? <Empty>Không có doanh nghiệp phù hợp.</Empty> : (
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[880px] text-sm">
-            <thead className="bg-slate-50 text-left text-xs text-slate-500"><tr><th className="px-4 py-2.5">Doanh nghiệp</th><th>Ngành</th><th>Tên miền</th><th className="text-right">Đặt chỗ 30N</th><th className="text-right">Đã thu 30N</th><th className="pl-4">Tài khoản</th><th>Trạng thái</th><th>Tạo</th></tr></thead>
+          <table className="w-full min-w-[980px] text-sm">
+            <thead className="bg-slate-50 text-left text-xs text-slate-500"><tr><th className="px-4 py-2.5">Doanh nghiệp</th><th>Ngành</th><th>Website</th><th className="text-right">Đặt chỗ 30N</th><th className="text-right">Đã thu 30N</th><th className="pl-4">Tài khoản</th><th>Trạng thái</th><th>Tạo</th></tr></thead>
             <tbody className="divide-y">
               {list.map((t) => (
                 <tr key={t.id} className="hover:bg-slate-50">
                   <td className="px-4 py-2.5"><Link href={`/superdklab/tenants/${t.id}`} className="font-semibold text-brand hover:underline">{t.name}</Link><div className="font-mono text-xs text-slate-500">{t.slug}</div></td>
                   <td>{getPreset(t.industry).name}</td>
-                  <td className="max-w-48 truncate text-xs text-slate-600">{t.domains.join(", ") || "—"}</td>
+                  <td className="max-w-60 text-xs">
+                    {site && (
+                      <span className="flex items-center gap-2">
+                        <a href={tenantSiteUrl(site, t.slug)!} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 truncate text-brand hover:underline" title="Mở website">
+                          {tenantSiteUrl(site, t.slug)!.replace(/^https?:\/\//, "")} <ExternalLink size={12} className="shrink-0" />
+                        </a>
+                        <a href={tenantSiteUrl(site, t.slug, "/admin")!} target="_blank" rel="noreferrer" className="shrink-0 text-slate-400 hover:text-slate-700" title="Mở trang quản trị của doanh nghiệp" aria-label={`Quản trị ${t.name}`}>
+                          <Settings2 size={14} />
+                        </a>
+                      </span>
+                    )}
+                    {!!t.domains.length && <div className="truncate text-slate-500" title={t.domains.join(", ")}>{t.domains.join(", ")}</div>}
+                  </td>
                   <td className="text-right tabular-nums">{t.bookings30}</td>
                   <td className="text-right tabular-nums">{vnd(t.revenue30)}</td>
                   <td className="pl-4">{t.users}</td>
@@ -76,6 +90,8 @@ export default function PlatformHome() {
 
 function CreateTenant({ onClose }: { onClose: () => void }) {
   const [f, setF] = useState({ name: "", slug: "", industry: INDUSTRY_PRESETS[0]?.key ?? "", fullName: "", email: "", phone: "", password: "", address: "" });
+  const [sample, setSample] = useState(false);
+  const site = usePMe().data?.site;
   const [create, { isLoading }] = useCreateTenantMutation();
   const toast = useToast();
   const slugify = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
@@ -88,7 +104,7 @@ function CreateTenant({ onClose }: { onClose: () => void }) {
         {missing.length > 0 && <span className="mr-auto self-center text-xs text-slate-500">Còn thiếu: {missing.join(", ")}</span>}
         <Button loading={isLoading} disabled={missing.length > 0} onClick={async () => {
           try {
-            const r = await create({ slug: f.slug, name: f.name, industry: f.industry, owner: { fullName: f.fullName, email: f.email, phone: f.phone, password: f.password }, contact: { phone: f.phone, address: f.address } }).unwrap();
+            const r = await create({ slug: f.slug, name: f.name, industry: f.industry, owner: { fullName: f.fullName, email: f.email, phone: f.phone, password: f.password }, contact: { phone: f.phone, address: f.address }, sample }).unwrap();
             toast(`Đã tạo ${r.slug}`);
             onClose();
           } catch (e) { toast(errorMessage(e), "err"); }
@@ -96,7 +112,7 @@ function CreateTenant({ onClose }: { onClose: () => void }) {
       </>}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field required label="Tên doanh nghiệp"><input className="input" value={f.name} onChange={(e) => { set("name", e.target.value); if (!f.slug || f.slug === slugify(f.name)) set("slug", slugify(e.target.value)); }} /></Field>
-        <Field required label="Mã (slug)" hint={`Subdomain: ${f.slug.replace(/_/g, "-") || "ma-doanh-nghiep"}.<ROOT_DOMAIN>`}><input className="input font-mono" value={f.slug} onChange={(e) => set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_"))} /></Field>
+        <Field required label="Mã (slug)" hint={`Website: ${tenantSiteUrl(site, f.slug || "ma_doanh_nghiep") ?? `${f.slug.replace(/_/g, "-") || "ma-doanh-nghiep"}.<ROOT_DOMAIN>`} (dấu _ thành -)`}><input className="input font-mono" value={f.slug} onChange={(e) => set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "_"))} /></Field>
         <Field required label="Ngành" className="sm:col-span-2">
           <select className="input" value={f.industry} onChange={(e) => set("industry", e.target.value)}>
             {INDUSTRY_PRESETS.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}
@@ -117,6 +133,11 @@ function CreateTenant({ onClose }: { onClose: () => void }) {
           </div>
         </Field>
         <Field label="Địa chỉ" className="sm:col-span-2"><input className="input" value={f.address} onChange={(e) => set("address", e.target.value)} /></Field>
+        <label className="flex items-start gap-2 rounded-lg border border-dashed p-3 text-sm sm:col-span-2">
+          <input type="checkbox" className="mt-0.5" checked={sample} onChange={(e) => setSample(e.target.checked)} />
+          <span><b>Tạo kèm dữ liệu mẫu</b> theo ngành: dịch vụ / phòng / bàn, khách hàng, đặt chỗ 14 ngày, hóa đơn, đội ngũ.
+            <span className="block text-xs text-slate-500">Dùng để demo cho khách xem. Xóa sạch được bất cứ lúc nào ở trang chi tiết doanh nghiệp, không ảnh hưởng dữ liệu thật.</span></span>
+        </label>
       </div>
     </Modal>
   );
