@@ -28,6 +28,7 @@ export type Employee = {
   id: string; code: string; fullName: string; phone: string | null; email: string | null; position: string | null; department: string | null;
   branchId: string | null; branchName?: string | null; userId: string | null; accountEmail?: string | null; startDate: string | null;
   status: "working" | "on_leave" | "quit"; baseSalary: number; note: string | null;
+  showOnWebsite?: boolean; photoUrl?: string | null; bio?: string | null;
 };
 
 export type Role = { id: string; key: string; name: string; description: string | null; isSystem: boolean; permissions: string[] };

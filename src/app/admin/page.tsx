@@ -47,16 +47,17 @@ export default function DashboardPage() {
         </section>
         <section className="card p-4 lg:col-span-2">
           <h2 className="mb-3 font-semibold">Yêu cầu đặt chỗ 14 ngày</h2>
-          <div className="flex h-40 items-end gap-1">
+          <div className="relative flex h-44 items-end gap-1">
             {data.daily.map((d) => (
               <div key={d.day} className="group relative flex-1">
-                <div className="rounded-t bg-brand/80 transition group-hover:bg-brand" style={{ height: `${(d.n / max) * 140}px` }} />
+                <div className="rounded-t bg-brand/80 transition group-hover:bg-brand" style={{ height: `${d.n ? Math.max(4, (d.n / max) * 140) : 2}px`, opacity: d.n ? 1 : 0.25 }} />
+                <div className="mt-1 text-center text-[9px] text-slate-400">{d.day.slice(8)}</div>
                 <div className="pointer-events-none absolute -top-6 left-1/2 hidden -translate-x-1/2 rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-white group-hover:block">
                   {d.day.slice(5)}: {d.n}
                 </div>
               </div>
             ))}
-            {!data.daily.length && <p className="w-full text-center text-sm text-slate-500">Chưa có dữ liệu</p>}
+            {!data.daily.some((d) => d.n) && <p className="absolute inset-x-0 top-1/3 text-center text-sm text-slate-500">Chưa có yêu cầu nào trong 14 ngày</p>}
           </div>
           <div className="mt-4 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
             {data.invoices.unpaidCount} hóa đơn chờ thanh toán, tổng {vnd(data.invoices.receivable)}.{" "}

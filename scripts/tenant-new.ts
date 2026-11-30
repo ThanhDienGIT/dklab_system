@@ -2,7 +2,8 @@
  * Tạo 1 doanh nghiệp thuộc ngành bất kỳ từ dòng lệnh (không cần đăng nhập Super Admin).
  *   npm run tenant:new -- --industry spa --slug spa_hoasen --name "Spa Hoa Sen" \
  *     --email chu@spahoasen.vn --password 'MatKhau123' [--owner "Nguyễn Thị A"] [--phone 09xx] \
- *     [--address "..."] [--domain spahoasen.vn,www.spahoasen.vn] [--plan pro]
+ *     [--address "..."] [--domain spahoasen.vn,www.spahoasen.vn] [--plan pro] [--sample]
+ *   --sample: tạo kèm dữ liệu mẫu theo ngành (khách, đặt chỗ, hóa đơn…) để demo
  *   npm run tenant:new -- --list          # liệt kê ngành có sẵn
  */
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -36,6 +37,7 @@ const o: TenantOpts = {
   password: arg("password") ?? "",
   phone: arg("phone"),
   address: arg("address"),
+  sample: argv.includes("--sample"),
   domains: (arg("domain") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
 };
 const errors = validateTenant(o);
