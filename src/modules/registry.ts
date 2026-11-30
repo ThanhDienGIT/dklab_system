@@ -34,6 +34,13 @@ const CORE_MODULES: ModuleManifest[] = [
     ],
   },
   {
+    key: "team",
+    name: "Trang đội ngũ",
+    description: "Hiện nhân viên (tên, chức vụ, ảnh, giới thiệu) trên website — chọn từng người ở trang Nhân viên",
+    permissions: [],
+    nav: [],
+  },
+  {
     key: "booking",
     name: "Tiếp nhận đặt chỗ",
     description: "Danh sách yêu cầu đặt bàn / phòng / tour / lịch hẹn; lễ tân gọi xác nhận",

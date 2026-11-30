@@ -3,6 +3,7 @@
  * Store riêng cho Super Admin: KHÔNG lưu cache xuống localStorage (dữ liệu toàn nền tảng nhạy cảm hơn).
  */
 import { configureStore } from "@reduxjs/toolkit";
+import type { SiteInfo } from "@/lib/site-url";
 import { createApi, fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from "@reduxjs/toolkit/query/react";
 
 const raw = fetchBaseQuery({ baseUrl: "/api/platform", credentials: "include" });
@@ -20,6 +21,7 @@ export type PTenantDetail = Omit<PTenant, "domains" | "users"> & {
   domains: { id: string; domain: string; verifiedAt: string | null; isPrimary: boolean }[];
   grants: { key: string; source: string; expiresAt: string | null }[];
   planExpiresAt: string | null;
+  sample: { createdAt: string; bookings: number; invoices: number } | null;
   users: { id: string; fullName: string; email: string | null; phone: string | null; status: string; lastLoginAt: string | null; roles: string[] }[];
 };
 export type PStats = { tenants: { total: number; active: number; new30: number }; bookings30: number; revenue30: number; users: number; byIndustry: { industry: string; n: number }[]; pendingOrders: number; storeRevenue30: number };
@@ -32,12 +34,14 @@ export const platformApi = createApi({
   tagTypes: ["Tenant", "Stats", "Audit", "Order"],
   refetchOnMountOrArgChange: 15,
   endpoints: (b) => ({
-    me: b.query<{ id: string; name: string; username: string }, void>({ query: () => "/me" }),
+    me: b.query<{ id: string; name: string; username: string; site: SiteInfo }, void>({ query: () => "/me" }),
     stats: b.query<PStats, void>({ query: () => "/stats", providesTags: ["Stats"] }),
     tenants: b.query<PTenant[], void>({ query: () => "/tenants", providesTags: ["Tenant"] }),
     tenant: b.query<PTenantDetail, string>({ query: (id) => `/tenants/${id}`, providesTags: ["Tenant"] }),
     createTenant: b.mutation<{ id: string; slug: string }, unknown>({ query: (body) => ({ url: "/tenants", method: "POST", body }), invalidatesTags: ["Tenant", "Stats", "Audit"] }),
     updateTenant: b.mutation<unknown, { id: string; status?: string; plan?: string; name?: string }>({ query: ({ id, ...body }) => ({ url: `/tenants/${id}`, method: "PATCH", body }), invalidatesTags: ["Tenant", "Stats", "Audit"] }),
+    addSample: b.mutation<Record<string, number>, string>({ query: (id) => ({ url: `/tenants/${id}/sample`, method: "POST" }), invalidatesTags: ["Tenant", "Stats", "Audit"] }),
+    removeSample: b.mutation<Record<string, number>, string>({ query: (id) => ({ url: `/tenants/${id}/sample`, method: "DELETE" }), invalidatesTags: ["Tenant", "Stats", "Audit"] }),
     setModules: b.mutation<unknown, { id: string; modules: string[] }>({ query: ({ id, ...body }) => ({ url: `/tenants/${id}/modules`, method: "PUT", body }), invalidatesTags: ["Tenant", "Audit"] }),
     resetPassword: b.mutation<unknown, { id: string; userId: string; password: string }>({ query: ({ id, ...body }) => ({ url: `/tenants/${id}/reset-owner`, method: "POST", body }), invalidatesTags: ["Audit"] }),
     impersonate: b.mutation<{ redirect: string }, { id: string; userId?: string; reason: string }>({ query: ({ id, ...body }) => ({ url: `/tenants/${id}/impersonate`, method: "POST", body }), invalidatesTags: ["Audit"] }),
@@ -56,5 +60,5 @@ export const makePlatformStore = () =>
 export const {
   useMeQuery: usePMe, useStatsQuery, useTenantsQuery, useTenantQuery, useCreateTenantMutation, useUpdateTenantMutation, useSetModulesMutation,
   useResetPasswordMutation, useImpersonateMutation, useVerifyDomainMutation, useDeleteDomainMutation, useAuditQuery: usePAudit, useChangePasswordMutation,
-  useOrdersQuery, useDecideOrderMutation,
+  useOrdersQuery, useDecideOrderMutation, useAddSampleMutation, useRemoveSampleMutation,
 } = platformApi;

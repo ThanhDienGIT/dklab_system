@@ -156,7 +156,9 @@ function DomainsSection() {
 }
 
 function DomainsManager() {
-  const { data } = useDomainsQuery();
+  const { data: res } = useDomainsQuery();
+  const data = res?.items;
+  const dns = res?.dns;
   const [add, { isLoading }] = useAddDomainMutation();
   const [verify, vState] = useVerifyDomainMutation();
   const [del] = useDeleteDomainMutation();
@@ -167,7 +169,14 @@ function DomainsManager() {
       <h2 className="flex items-center gap-2 font-semibold"><Globe size={17} /> Tên miền riêng</h2>
       <ol className="list-decimal space-y-1 pl-5 text-xs text-slate-500">
         <li>Thêm tên miền ở ô dưới.</li>
-        <li>Tại nhà cung cấp DNS: thêm bản ghi <b>TXT</b> như hiển thị (chứng minh bạn sở hữu domain) và trỏ <b>CNAME</b> về <code>cname.vercel-dns.com</code>.</li>
+        <li>
+          Tại nơi quản lý DNS của tên miền: thêm bản ghi <b>TXT</b> như hiển thị (chứng minh bạn sở hữu domain), rồi trỏ tên miền về hệ thống:{" "}
+          {dns ? (
+            <>bản ghi <b>{dns.type}</b> {dns.type === "A" ? <>tên <code>@</code> (và <code>www</code>)</> : <>tên <code>www</code> (hoặc <code>@</code> nếu nhà cung cấp hỗ trợ)</>} → <code className="select-all">{dns.value}</code>.</>
+          ) : (
+            <>bản ghi <b>A</b> về địa chỉ IP máy chủ (liên hệ đơn vị cung cấp dịch vụ để lấy IP).</>
+          )}
+        </li>
         <li>Bấm <b>Xác minh</b>. Chỉ domain đã xác minh mới hiển thị website của bạn.</li>
       </ol>
       <ul className="divide-y rounded-lg border">

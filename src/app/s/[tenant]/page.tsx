@@ -9,6 +9,7 @@ import { gradientFor } from "@/components/site/TourCover";
 import { ToursExplorer } from "@/components/site/ToursExplorer";
 import { getPublicCatalog, getPublicTours } from "@/lib/public-data";
 import { EngineHome } from "@/components/site/engines/EngineHome";
+import { TeamSection } from "@/components/site/TeamSection";
 import { getPreset } from "@/modules/presets";
 import { getTenantCached } from "@/lib/tenant";
 
@@ -32,7 +33,13 @@ export default async function Home({ params }: PageProps<"/s/[tenant]">) {
   if (!t) notFound();
   // Ngành khác du lịch: trang chủ theo động cơ của plugin (slots / tables / rooms)
   const preset = getPreset(t.industry);
-  if (preset.engine !== "tours") return <EngineHome t={t} preset={preset} catalog={await getPublicCatalog(t.id)} />;
+  if (preset.engine !== "tours")
+    return (
+      <>
+        <EngineHome t={t} preset={preset} catalog={await getPublicCatalog(t.id)} />
+        <TeamSection tenantId={t.id} />
+      </>
+    );
   const tours = await getPublicTours(t.id);
   const heroCards = tours.slice(0, 3).map((x) => ({ title: x.title, location: x.location, price: short(x.basePrice), href: `/tours/${x.slug}`, gradient: gradientFor(x.location ?? x.title) }));
   const minPrice = tours.length ? Math.min(...tours.map((x) => x.basePrice)) : 0;
@@ -142,6 +149,8 @@ export default async function Home({ params }: PageProps<"/s/[tenant]">) {
         </Reveal>
         <ToursExplorer tours={tours} />
       </section>
+
+      <TeamSection tenantId={t.id} />
 
       {/* ───────── Cam kết + tư vấn ───────── */}
       <section id="tu-van" className="scroll-mt-20 bg-slate-950 text-white">
