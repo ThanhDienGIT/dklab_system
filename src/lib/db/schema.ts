@@ -197,6 +197,10 @@ export const employees = pgTable("employees", {
   status: text("status").notNull().default("working"), // working | on_leave | quit
   baseSalary: money("base_salary"),
   note: text("note"),
+  /** Module "Đội ngũ": hiện trên website (chỉ tên, chức vụ, ảnh, giới thiệu — không lộ SĐT / lương) */
+  showOnWebsite: boolean("show_on_website").notNull().default(false),
+  photoUrl: text("photo_url"),
+  bio: text("bio"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -424,6 +428,21 @@ export type TenantSettings = {
   misa?: MisaConfig;
   /** Ghi đè giờ mở cửa / bước giờ / thời lượng giữ bàn của ngành */
   booking?: { open?: string; close?: string; step?: number; durationMin?: number };
+  /** Id các bản ghi do "Dữ liệu mẫu" tạo — để xóa sạch đúng phần mẫu */
+  sample?: SampleIds;
+};
+
+export type SampleIds = {
+  createdAt: string;
+  categories: string[];
+  items: string[];
+  resources: string[];
+  tours: string[];
+  customers: string[];
+  bookings: string[];
+  invoices: string[];
+  contracts: string[];
+  employees: string[];
 };
 
 export type EInvoiceData = {

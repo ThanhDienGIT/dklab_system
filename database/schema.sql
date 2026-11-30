@@ -259,7 +259,10 @@ CREATE TABLE "public"."employees" (
     "base_salary" bigint DEFAULT 0 NOT NULL,
     "note" "text",
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "show_on_website" boolean DEFAULT false NOT NULL,
+    "photo_url" "text",
+    "bio" "text"
 );
 
 
@@ -1388,8 +1391,9 @@ COPY "drizzle"."__drizzle_migrations" ("id", "hash", "created_at") FROM stdin;
 4	16468f53f1a52cedf841b7fc7ac6f7cd7f0443be32db3af84f768b876ecc1a6e	1793782509173
 5	78f16f0fd90da4dcf3885c31a2a62ff889038dc5b9b10834035c9e6fe296b3f1	1793783515841
 6	05731524b3ee57684addc6185b4f07276aae41ff3214a76d1f1e416f571b7d25	1793784288766
+7	84608c6b30f78e5af2d35d064f8c19955c9b4f9ed6c2b6c2662c10df6cea7a90	1796029210415
 \.
-SELECT pg_catalog.setval('"drizzle"."__drizzle_migrations_id_seq"', 6, true);
+SELECT pg_catalog.setval('"drizzle"."__drizzle_migrations_id_seq"', 7, true);
 
 
 --

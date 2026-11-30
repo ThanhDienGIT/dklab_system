@@ -18,7 +18,7 @@ export async function getPublicTours(tenantId: string) {
     .select({
       id: T.id, slug: T.slug, title: T.title, summary: T.summary, location: T.location, departFrom: T.departFrom,
       durationDays: T.durationDays, durationNights: T.durationNights, basePrice: T.basePrice, imageUrl: T.imageUrl,
-      nextDate: sql<string | null>`(select min(${D.departDate})::text from ${D} where ${D.tourId} = ${T.id} and ${D.departDate} >= current_date and ${D.status} = 'open' and ${D.seatsBooked} < ${D.seatsTotal})`,
+      nextDate: sql<string | null>`(select min(${D.departDate})::text from ${D} where ${D.tourId} = ${sql.raw(`"tours"."id"`)} and ${D.departDate} >= current_date and ${D.status} = 'open' and ${D.seatsBooked} < ${D.seatsTotal})`,
     })
     .from(T)
     .where(and(eq(T.tenantId, tenantId), eq(T.isPublished, true)))
@@ -59,3 +59,16 @@ export async function getPublicCatalog(tenantId: string) {
   return { categories, items };
 }
 export type PublicCatalog = Awaited<ReturnType<typeof getPublicCatalog>>;
+
+/** Module "Đội ngũ": chỉ trả thông tin công khai (KHÔNG SĐT, email, lương). Kiểm tra quyền module ở trang gọi. */
+export async function getPublicTeam(tenantId: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(`team:${tenantId}`);
+  const E = schema.employees;
+  return db
+    .select({ id: E.id, fullName: E.fullName, position: E.position, photoUrl: E.photoUrl, bio: E.bio })
+    .from(E)
+    .where(and(eq(E.tenantId, tenantId), eq(E.showOnWebsite, true), eq(E.status, "working")))
+    .orderBy(asc(E.code));
+}
