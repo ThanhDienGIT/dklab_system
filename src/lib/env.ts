@@ -15,3 +15,13 @@ export const DEFAULT_TENANT = siteDefaultTenant();
 export const ROOT_DOMAIN = process.env.ROOT_DOMAIN || "dklab.vn";
 
 export const DEMO_MODE = siteDemoMode();
+
+/**
+ * Nơi khách trỏ domain riêng về: IP máy chủ (=> bản ghi A) hoặc tên host (=> CNAME).
+ * Không đặt: trên Vercel dùng cname.vercel-dns.com, nơi khác hướng dẫn chung.
+ */
+export function dnsTarget(): { type: "A" | "CNAME"; value: string } | null {
+  const v = (process.env.DOMAIN_TARGET ?? "").trim().toLowerCase();
+  if (v) return { type: /^\d{1,3}(\.\d{1,3}){3}$/.test(v) ? "A" : "CNAME", value: v };
+  return process.env.VERCEL ? { type: "CNAME", value: "cname.vercel-dns.com" } : null;
+}

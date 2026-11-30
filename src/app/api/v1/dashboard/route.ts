@@ -33,7 +33,8 @@ export const GET = withAuth("dashboard.view", async (_req, ctx) => {
       .orderBy(desc(B.createdAt))
       .limit(8),
     db
-      .select({ day: sql<string>`to_char(date_trunc('day', ${B.createdAt}), 'YYYY-MM-DD')`, n: sql<number>`count(*)::int` })
+      // Nhóm theo NGÀY GIỜ VIỆT NAM (không phải UTC)
+      .select({ day: sql<string>`to_char(${B.createdAt} at time zone 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD')`, n: sql<number>`count(*)::int` })
       .from(B)
       .where(and(eq(B.tenantId, ctx.tid), gte(B.createdAt, new Date(Date.now() - 14 * 86400_000))))
       .groupBy(sql`1`)
@@ -44,6 +45,16 @@ export const GET = withAuth("dashboard.view", async (_req, ctx) => {
     invoices: { ...inv, revenue30: Number(inv.revenue30), receivable: Number(inv.receivable) },
     customers: cust.n,
     recent,
-    daily,
+    daily: fill14(daily),
   });
 });
+
+/** Đủ 14 ngày liên tục (ngày không có yêu cầu = 0) để biểu đồ không bị dồn cột */
+function fill14(rows: { day: string; n: number }[]) {
+  const by = new Map(rows.map((r) => [r.day, r.n]));
+  const today = Date.now() + 7 * 3600_000; // giờ VN
+  return Array.from({ length: 14 }, (_, i) => {
+    const day = new Date(today - (13 - i) * 86400_000).toISOString().slice(0, 10);
+    return { day, n: by.get(day) ?? 0 };
+  });
+}

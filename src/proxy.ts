@@ -12,6 +12,11 @@ const ROOT_DOMAIN = process.env.ROOT_DOMAIN || "dklab.vn";
 /** Chỉ bản demo mới cho đổi tenant bằng ?tenant= trên domain dùng chung */
 const DEMO_MODE = siteDemoMode();
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+/** Đặt PLATFORM_HOST=dklab.vn => /superdklab + /api/platform CHỈ mở trên đúng domain này (404 trên domain của khách) */
+const PLATFORM_HOST = (process.env.PLATFORM_HOST ?? "").trim().toLowerCase();
+const isPlatformPath = (p: string) => p === "/superdklab" || p.startsWith("/superdklab/") || p.startsWith("/api/platform/");
+const wrongPlatformHost = (req: NextRequest) =>
+  !!PLATFORM_HOST && (req.headers.get("host") ?? "").toLowerCase().split(":")[0] !== PLATFORM_HOST;
 
 /**
  * Chống CSRF cho API dùng cookie: request ghi (POST/PATCH/DELETE…) phải có Origin trùng Host.
@@ -56,6 +61,8 @@ export function proxy(req: NextRequest) {
     if (DEMO_MODE && q && /^[a-z0-9_-]{2,50}$/.test(q)) res.cookies.set("dk_tenant", q, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 30 });
     return res;
   };
+
+  if (isPlatformPath(pathname) && wrongPlatformHost(req)) return new NextResponse("Not Found", { status: 404 });
 
   if (pathname.startsWith("/api/")) {
     if (csrfBlocked(req)) return NextResponse.json({ ok: false, error: "Yêu cầu không hợp lệ (CSRF)" }, { status: 403 });
