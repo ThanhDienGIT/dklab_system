@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, Ban, CheckCircle2, Globe, KeyRound, LogIn, Puzzle, Trash2, Users } from "lucide-react";
+import { ArrowLeft, Ban, CheckCircle2, Database, ExternalLink, Globe, KeyRound, LogIn, Puzzle, Settings2, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { use, useState } from "react";
 import { Badge, Button, Field, Modal, Skeleton, useToast } from "@/components/ui";
@@ -7,7 +7,8 @@ import { dateTimeVN } from "@/lib/format";
 import { getPreset } from "@/modules/presets";
 import { MODULES } from "@/modules/registry";
 import { errorMessage } from "@/store/api";
-import { useDeleteDomainMutation, useImpersonateMutation, useResetPasswordMutation, useSetModulesMutation, useTenantQuery, useUpdateTenantMutation, useVerifyDomainMutation } from "@/store/platform";
+import { tenantSiteUrl } from "@/lib/site-url";
+import { useAddSampleMutation, useDeleteDomainMutation, useImpersonateMutation, usePMe, useRemoveSampleMutation, useResetPasswordMutation, useSetModulesMutation, useTenantQuery, useUpdateTenantMutation, useVerifyDomainMutation } from "@/store/platform";
 
 const ROLE: Record<string, string> = { owner: "Chủ", manager: "Quản lý", receptionist: "Lễ tân", accountant: "Kế toán", staff: "Nhân viên" };
 
@@ -18,6 +19,9 @@ export default function TenantDetail({ params }: { params: Promise<{ id: string 
   const [setModules, m] = useSetModulesMutation();
   const [verify] = useVerifyDomainMutation();
   const [delDomain] = useDeleteDomainMutation();
+  const [addSample, as] = useAddSampleMutation();
+  const [removeSample, rs] = useRemoveSampleMutation();
+  const site = usePMe().data?.site;
   const [imp, setImp] = useState<{ userId?: string; name: string } | null>(null);
   const [reset, setReset] = useState<{ userId: string; name: string } | null>(null);
   const [mods, setMods] = useState<string[] | null>(null);
@@ -34,6 +38,12 @@ export default function TenantDetail({ params }: { params: Promise<{ id: string 
         <div>
           <h1 className="text-xl font-semibold">{t.name} <Badge color={t.status === "active" ? "green" : "red"}>{t.status === "active" ? "Hoạt động" : "Đã khóa"}</Badge></h1>
           <p className="text-sm text-slate-500"><span className="font-mono">{t.slug}</span> · {preset.name} · gói {t.plan}</p>
+          {site && (
+            <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              <a href={tenantSiteUrl(site, t.slug)!} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand hover:underline"><ExternalLink size={14} /> {tenantSiteUrl(site, t.slug)!.replace(/^https?:\/\//, "")}</a>
+              <a href={tenantSiteUrl(site, t.slug, "/admin")!} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-slate-600 hover:underline"><Settings2 size={14} /> Trang quản trị</a>
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={() => setImp({ name: "Chủ doanh nghiệp" })}><LogIn size={16} /> Đăng nhập thay</Button>
@@ -85,6 +95,21 @@ export default function TenantDetail({ params }: { params: Promise<{ id: string 
             ))}
           </div>
           {mods && <Button className="mt-3" loading={m.isLoading} onClick={() => run(setModules({ id, modules: mods }).unwrap().then(() => setMods(null)), "Đã lưu module")}>Lưu module</Button>}
+        </section>
+
+        <section className="card p-4 lg:col-span-2">
+          <h2 className="mb-1 flex items-center gap-2 font-semibold"><Database size={17} /> Dữ liệu mẫu</h2>
+          {t.sample ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <p className="text-slate-600">Đang có dữ liệu mẫu (tạo {dateTimeVN(t.sample.createdAt)}): {t.sample.bookings} đặt chỗ, {t.sample.invoices} hóa đơn, kèm khách hàng, danh mục, tài nguyên, đội ngũ.</p>
+              <Button variant="danger" size="sm" loading={rs.isLoading} onClick={() => confirm(`Xóa toàn bộ dữ liệu mẫu của ${t.name}? Dữ liệu khách tự nhập được giữ nguyên. Lưu ý: lịch đặt của khách trên bàn/phòng MẪU cũng bị xóa theo.`) && run(removeSample(id).unwrap(), "Đã xóa dữ liệu mẫu")}><Trash2 size={14} /> Xóa dữ liệu mẫu</Button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+              <p className="text-slate-600">Tạo nhanh dữ liệu theo ngành {preset.name} để demo: danh mục, {preset.engine === "tours" ? "tour" : "bàn / phòng / giường"}, 8 khách, 18 đặt chỗ trong 14 ngày, 12 hóa đơn đã thu / chờ thu, 3 nhân viên cho trang Đội ngũ. Danh mục và tài nguyên chỉ thêm khi doanh nghiệp còn trống.</p>
+              <Button variant="secondary" size="sm" loading={as.isLoading} onClick={() => run(addSample(id).unwrap(), "Đã thêm dữ liệu mẫu")}><Database size={14} /> Thêm dữ liệu mẫu</Button>
+            </div>
+          )}
         </section>
 
         <section className="card p-4 lg:col-span-2">

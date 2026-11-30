@@ -26,6 +26,7 @@ export const ADDONS: Addon[] = [
   { key: "resource", name: "Sơ đồ & tài nguyên", icon: "grid", price: 99_000, category: "Vận hành", summary: "Sơ đồ bàn kéo thả, sơ đồ phòng, quản lý giường / nhân viên phục vụ.", features: ["Trạng thái trực tiếp", "Xếp khách vãng lai", "Check-in / check-out"] },
   { key: "catalog", name: "Danh mục: menu / dịch vụ", icon: "list", price: 79_000, category: "Bán hàng", summary: "Quản lý menu, dịch vụ có thời lượng, loại phòng, gói dịch vụ; hiện ngay trên website.", features: ["Nhóm & sắp xếp", "Giá, thời lượng, sức chứa", "Ẩn / hiện tức thì"] },
   { key: "tour", name: "Tour du lịch", icon: "map", price: 149_000, category: "Bán hàng", summary: "Bán tour có lịch khởi hành, số chỗ, giá người lớn / trẻ em.", features: ["Lịch trình theo ngày", "Chống bán vượt số chỗ", "Trang tour chuẩn SEO"] },
+  { key: "team", name: "Trang đội ngũ", icon: "users", price: 29_000, category: "Thương hiệu", summary: "Giới thiệu nhân viên trên website: ảnh, chức vụ, lời giới thiệu — tăng tin tưởng cho khách.", features: ["Chọn từng người được hiện", "Không lộ SĐT / lương", "Bật / tắt tức thì"] },
   { key: "accounting", name: "Hợp đồng & lịch thuế", icon: "file", price: 199_000, category: "Tài chính", summary: "Hợp đồng dịch vụ, nhắc hạn kê khai thuế, lập hóa đơn phí tháng hàng loạt.", features: ["Lịch thuế tháng / quý / năm", "Cảnh báo quá hạn", "Hóa đơn phí 1 chạm"] },
 ];
 

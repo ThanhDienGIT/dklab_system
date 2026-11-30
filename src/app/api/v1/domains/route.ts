@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ApiError, audit, ok, parseBody, withAuth } from "@/lib/api";
 import { randomToken } from "@/lib/crypto";
 import { db, schema } from "@/lib/db";
-import { ROOT_DOMAIN } from "@/lib/env";
+import { dnsTarget, ROOT_DOMAIN } from "@/lib/env";
 
 const D = schema.tenantDomains;
 
@@ -12,7 +12,10 @@ const RESERVED = [ROOT_DOMAIN, "vercel.app", "vercel.com", "localhost", "meinvoi
 
 export const GET = withAuth("settings.manage", async (_req, ctx) => {
   const rows = await db.select().from(D).where(eq(D.tenantId, ctx.tid)).orderBy(asc(D.createdAt));
-  return ok(rows.map((d) => ({ ...d, txtName: `_dklab-verify.${d.domain}`, txtValue: d.verifyToken ? `dklab-verify=${d.verifyToken}` : null })));
+  return ok({
+    items: rows.map((d) => ({ ...d, txtName: `_dklab-verify.${d.domain}`, txtValue: d.verifyToken ? `dklab-verify=${d.verifyToken}` : null })),
+    dns: dnsTarget(),
+  });
 }, { module: "custom_domain" });
 
 const Body = z.object({
