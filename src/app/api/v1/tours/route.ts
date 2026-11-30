@@ -11,8 +11,8 @@ export const GET = withAuth("tour.view", async (_req, ctx) => {
   const items = await db
     .select({
       t: T,
-      departures: sql<number>`(select count(*)::int from ${D} where ${D.tourId} = ${T.id} and ${D.departDate} >= current_date)`,
-      seatsLeft: sql<number>`(select coalesce(sum(${D.seatsTotal} - ${D.seatsBooked}),0)::int from ${D} where ${D.tourId} = ${T.id} and ${D.departDate} >= current_date and ${D.status} = 'open')`,
+      departures: sql<number>`(select count(*)::int from ${D} where ${D.tourId} = ${sql.raw(`"tours"."id"`)} and ${D.departDate} >= current_date)`,
+      seatsLeft: sql<number>`(select coalesce(sum(${D.seatsTotal} - ${D.seatsBooked}),0)::int from ${D} where ${D.tourId} = ${sql.raw(`"tours"."id"`)} and ${D.departDate} >= current_date and ${D.status} = 'open')`,
     })
     .from(T)
     .where(eq(T.tenantId, ctx.tid))

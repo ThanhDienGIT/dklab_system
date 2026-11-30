@@ -143,6 +143,18 @@ Mỗi plugin được **dùng thử 14 ngày một lần**, kích hoạt ngay kh
   - Ghi nhật ký ở cả nền tảng lẫn doanh nghiệp (mọi thao tác trong phiên có `impersonatedBy`).
 - Nhật ký nền tảng: đăng nhập (cả thất bại), tạo / khóa, đăng nhập thay…
 - Dữ liệu Super Admin **không lưu cache trên trình duyệt**.
+- **Cột Website**: link mở thẳng website `<mã>.ROOT_DOMAIN` (dấu `_` thành `-`) và trang quản trị của từng doanh nghiệp.
+- **Dữ liệu mẫu** (`src/lib/services/sample-data.ts`): tick "Tạo kèm dữ liệu mẫu" khi tạo, hoặc bấm **Thêm dữ liệu mẫu** ở trang chi tiết.
+  - Tạo theo ngành: danh mục / tour, bàn / phòng / giường, 8 khách, 18 đặt chỗ trải đều 14 ngày + 3 ngày tới, 12 hóa đơn đã thu / chờ thu, 3 nhân viên cho trang Đội ngũ (kế toán: thêm hợp đồng + lịch thuế).
+  - **Xóa dữ liệu mẫu** chỉ xóa đúng các bản ghi mẫu (id lưu trong `settings.sample`), không đụng dữ liệu khách tự nhập.
+  - Dòng lệnh: `npm run tenant:new -- ... --sample`; Docker: `TENANT_SAMPLE=1`.
+- **`PLATFORM_HOST=dklab.vn`**: `/superdklab` chỉ mở trên domain này, domain của khách trả 404.
+
+### Module "Đội ngũ" (mẫu để làm tính năng bật/tắt theo doanh nghiệp)
+
+- Khai báo ở `src/modules/registry.ts` (`team`), bán trong Cửa hàng (`ADDONS` trong `plans.ts`), Super Admin tick cấp tay được.
+- Trang Nhân viên: chọn người "Hiện trên website", ảnh (https), giới thiệu ngắn. Server bỏ qua các trường này nếu doanh nghiệp chưa có module.
+- Website hiện mục "Đội ngũ của chúng tôi" (`src/components/site/TeamSection.tsx`), chỉ có tên, chức vụ, ảnh, giới thiệu. Không bao giờ có SĐT, email hay lương.
 
 ### Module / core có sẵn
 

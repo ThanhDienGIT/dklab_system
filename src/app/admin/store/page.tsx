@@ -1,5 +1,5 @@
 "use client";
-import { CalendarDays, Check, Clock, Crown, FileText, Globe, LayoutGrid, List, Map, Receipt, Sparkles, Store, X, type LucideIcon } from "lucide-react";
+import { CalendarDays, Check, Clock, Crown, FileText, Globe, LayoutGrid, List, Map, Receipt, Sparkles, Store, Users, X, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Guide, type GuideStep } from "@/components/Guide";
 import { QR } from "@/components/QR";
@@ -10,7 +10,7 @@ import { api, errorMessage, useCancelOrderMutation, useCreateOrderMutation, useS
 import { useAppDispatch } from "@/store/hooks";
 import type { StoreAddon, StoreData, StoreOrder, StorePlan } from "@/store/types";
 
-const ICONS: Record<string, LucideIcon> = { receipt: Receipt, globe: Globe, calendar: CalendarDays, grid: LayoutGrid, list: List, map: Map, file: FileText };
+const ICONS: Record<string, LucideIcon> = { receipt: Receipt, globe: Globe, calendar: CalendarDays, grid: LayoutGrid, list: List, map: Map, file: FileText, users: Users };
 const SOURCE: Record<string, string> = { core: "Có sẵn", industry: "Theo ngành", plan: "Trong gói", addon: "Đã mua", trial: "Dùng thử", manual: "Được cấp" };
 
 const GUIDE: GuideStep[] = [
